@@ -848,7 +848,10 @@
         "content": "3a01a6bdf61b589ad70e35e1abf15758f6c2aa39",
         "fetch": "https://gitweb.git.savannah.gnu.org/gitweb/?p=config.git;a=snapshot;h=3d5db9ebe8607382d17d60faf8853c944fc5f353;sf=tgz",
         "sha256": "b9974284ff6f9e285c8c57f57a9b0726f48576c61edc2e94a71815198fda0827",
-        "subdir": "config-3d5db9e"
+        "subdir": "config-3d5db9e",
+        "mirrors": [
+          "http://www.linta.de/distfiles/snapshots/config-3d5db9ebe8607382d17d60faf8853c944fc5f353.tgz"
+        ]
       },
       "target_root": "clang-18/imports",
       "target_file_name": "files.TARGETS"
@@ -1022,7 +1025,7 @@
         "type": "git",
         "repository": "https://github.com/just-buildsystem/bootstrappable-toolchain",
         "branch": "master",
-        "commit": "538beb34980293352b774ead73ec483ca6a211c7",
+        "commit": "53740aec6bf8e7bff320c57f4adc1a456b996f57",
         "subdir": "etc/patches"
       }
     },
@@ -1237,7 +1240,7 @@
         "type": "git",
         "repository": "https://github.com/just-buildsystem/bootstrappable-toolchain",
         "branch": "master",
-        "commit": "538beb34980293352b774ead73ec483ca6a211c7",
+        "commit": "53740aec6bf8e7bff320c57f4adc1a456b996f57",
         "subdir": "src/bootstrap"
       }
     },
@@ -1246,7 +1249,7 @@
         "type": "git",
         "repository": "https://github.com/just-buildsystem/bootstrappable-toolchain",
         "branch": "master",
-        "commit": "538beb34980293352b774ead73ec483ca6a211c7",
+        "commit": "53740aec6bf8e7bff320c57f4adc1a456b996f57",
         "subdir": "src/compilers"
       }
     },
@@ -1255,7 +1258,7 @@
         "type": "git",
         "repository": "https://github.com/just-buildsystem/bootstrappable-toolchain",
         "branch": "master",
-        "commit": "538beb34980293352b774ead73ec483ca6a211c7",
+        "commit": "53740aec6bf8e7bff320c57f4adc1a456b996f57",
         "subdir": "etc/defaults"
       }
     },
@@ -1264,7 +1267,7 @@
         "type": "git",
         "repository": "https://github.com/just-buildsystem/bootstrappable-toolchain",
         "branch": "master",
-        "commit": "538beb34980293352b774ead73ec483ca6a211c7",
+        "commit": "53740aec6bf8e7bff320c57f4adc1a456b996f57",
         "subdir": "etc/imports"
       }
     },
@@ -1273,7 +1276,7 @@
         "type": "git",
         "repository": "https://github.com/just-buildsystem/bootstrappable-toolchain",
         "branch": "master",
-        "commit": "538beb34980293352b774ead73ec483ca6a211c7",
+        "commit": "53740aec6bf8e7bff320c57f4adc1a456b996f57",
         "subdir": "toolchains"
       }
     },
@@ -1282,7 +1285,7 @@
         "type": "git",
         "repository": "https://github.com/just-buildsystem/bootstrappable-toolchain",
         "branch": "master",
-        "commit": "538beb34980293352b774ead73ec483ca6a211c7",
+        "commit": "53740aec6bf8e7bff320c57f4adc1a456b996f57",
         "subdir": "src/tools"
       }
     }
