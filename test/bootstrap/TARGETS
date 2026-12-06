@@ -92,6 +92,13 @@
   , "test": ["test-symlink-bootstrap.sh"]
   , "deps": ["distro-bootstrap-deps", "staged-sources"]
   }
+, "existing-just-test":
+  { "type": ["@", "rules", "shell/test", "script"]
+  , "name": ["bootstrap-test-existing-just"]
+  , "test": ["test-existing-just-bootstrap.sh"]
+  , "deps":
+    ["distro-bootstrap-deps", "staged-sources", ["", "tool-under-test"]]
+  }
 , "TESTS":
   { "type": ["@", "rules", "test", "suite"]
   , "stage": ["bootstrap"]
@@ -99,6 +106,7 @@
     [ "bundled-test"
     , "bundled-test-debug"
     , "bundled-test-gnu"
+    , "existing-just-test"
     , "mixed-test"
     , "pkgconfig-test"
     , "symlink-test"
