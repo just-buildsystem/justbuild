@@ -1,4 +1,4 @@
-## Release `1.6.7` (UNRELEASED)
+## Release `1.6.7` (2026-12-06)
 
 Bug fixes on top of `1.6.6`.
 
