@@ -1,3 +1,7 @@
+## Release `1.6.8` (UNRELEASED)
+
+Bug fixes on top of `1.6.7`.
+
 ## Release `1.6.7` (2026-12-06)
 
 Bug fixes on top of `1.6.6`.
