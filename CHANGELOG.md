@@ -22,6 +22,13 @@ Bug fixes on top of `1.6.6`.
   with the new option `--max-batch-size-reported`; a value of 0 reports that no
   limit is set.
 
+### Note for package maintainers
+
+Package builds with `bin/bootstrap.py` can now use an already available
+`just` by setting the environment variable `EXISTING_JUST`. The script
+then builds `just` with that binary and compiles no intermediate `just`.
+This is needed when cross compiling.
+
 ## Release `1.6.6` (2026-07-25)
 
 Bug fixes on top of `1.6.5`.

@@ -133,6 +133,7 @@ g_NON_LOCAL_DEPS: List[str] = []
 # other global variables
 
 g_LOCAL_DEPS: bool = False
+g_EXISTING_JUST: Optional[str] = None
 
 
 def git_hash(content: bytes) -> str:
@@ -383,29 +384,10 @@ def copy_roots(*, repos_file: str, copy_dir: str) -> None:
         json.dump(repos, f, indent=2)
 
 
-def bootstrap() -> None:
-    if g_LOCAL_DEPS:
-        print("Bootstrap build in %r from sources %r against LOCALBASE %r" %
-              (g_WRKDIR, g_SRCDIR, g_LOCALBASE))
-    else:
-        print("Bootstrapping in %r from sources %r, taking files from %r" %
-              (g_WRKDIR, g_SRCDIR, g_DISTDIR))
-    os.makedirs(cast(str, g_WRKDIR), exist_ok=True)
-    with open(os.path.join(cast(str, g_WRKDIR), "build-conf.json"), 'w') as f:
-        json.dump(g_CONF, f, indent=2)
-    src_wrkdir: str = os.path.normpath(os.path.join(cast(str, g_WRKDIR), "src"))
-    shutil.copytree(g_SRCDIR, src_wrkdir, ignore=ignore_dst(src_wrkdir))
-    if g_LOCAL_DEPS:
-        config_to_local(repos_file=os.path.join(src_wrkdir, REPOS),
-                        link_targets_file=os.path.join(src_wrkdir,
-                                                       LOCAL_LINK_DIRS_MODULE,
-                                                       "TARGETS"))
-    empty_dir: str = os.path.join(cast(str, g_WRKDIR), "empty_directory")
-    os.makedirs(empty_dir)
-    prune_config(repos_file=os.path.join(src_wrkdir, REPOS),
-                 empty_dir=empty_dir)
-    copy_dir: str = os.path.join(cast(str, g_WRKDIR), "copied_roots")
-    copy_roots(repos_file=os.path.join(src_wrkdir, REPOS), copy_dir=copy_dir)
+def bootstrap_main_stage(*, src_wrkdir: str, conf_file: str) -> str:
+    # Compile a minimal just and let it analyse the main stage. Then build the
+    # main stage with the bootstrap traverser. Return the path of the resulting
+    # binary, relative to src_wrkdir.
     dep_flags = setup_deps(src_wrkdir)
     # handle proto
     flags = ["-I", src_wrkdir] + dep_flags["include"] + [
@@ -444,6 +426,49 @@ def bootstrap() -> None:
         "-o", bootstrap_just
     ] + object_files + dep_flags["link"]
     run(final_cmd, cwd=src_wrkdir)
+    GRAPH: str = os.path.join(cast(str, g_WRKDIR), "graph.json")
+    TO_BUILD: str = os.path.join(cast(str, g_WRKDIR), "to_build.json")
+    run([
+        bootstrap_just, "analyse", "-C", conf_file, "-D", CONF_STRING,
+        "--dump-graph", GRAPH, "--dump-artifacts-to-build", TO_BUILD,
+        MAIN_MODULE, MAIN_TARGET
+    ],
+        cwd=src_wrkdir)
+    if DEBUG:
+        traverser = "./bin/bootstrap-traverser.py"
+    else:
+        traverser = "./bin/parallel-bootstrap-traverser.py"
+    run([
+        traverser, "-C", conf_file, "--default-workspace", src_wrkdir, GRAPH,
+        TO_BUILD
+    ],
+        cwd=src_wrkdir)
+    return "./out-boot/%s" % (MAIN_STAGE, )
+
+
+def bootstrap() -> None:
+    if g_LOCAL_DEPS:
+        print("Bootstrap build in %r from sources %r against LOCALBASE %r" %
+              (g_WRKDIR, g_SRCDIR, g_LOCALBASE))
+    else:
+        print("Bootstrapping in %r from sources %r, taking files from %r" %
+              (g_WRKDIR, g_SRCDIR, g_DISTDIR))
+    os.makedirs(cast(str, g_WRKDIR), exist_ok=True)
+    with open(os.path.join(cast(str, g_WRKDIR), "build-conf.json"), 'w') as f:
+        json.dump(g_CONF, f, indent=2)
+    src_wrkdir: str = os.path.normpath(os.path.join(cast(str, g_WRKDIR), "src"))
+    shutil.copytree(g_SRCDIR, src_wrkdir, ignore=ignore_dst(src_wrkdir))
+    if g_LOCAL_DEPS:
+        config_to_local(repos_file=os.path.join(src_wrkdir, REPOS),
+                        link_targets_file=os.path.join(src_wrkdir,
+                                                       LOCAL_LINK_DIRS_MODULE,
+                                                       "TARGETS"))
+    empty_dir: str = os.path.join(cast(str, g_WRKDIR), "empty_directory")
+    os.makedirs(empty_dir)
+    prune_config(repos_file=os.path.join(src_wrkdir, REPOS),
+                 empty_dir=empty_dir)
+    copy_dir: str = os.path.join(cast(str, g_WRKDIR), "copied_roots")
+    copy_roots(repos_file=os.path.join(src_wrkdir, REPOS), copy_dir=copy_dir)
     CONF_FILE: str = os.path.join(cast(str, g_WRKDIR), "repo-conf.json")
     LOCAL_ROOT: str = os.path.join(cast(str, g_WRKDIR), ".just")
     os.makedirs(LOCAL_ROOT, exist_ok=True)
@@ -454,28 +479,15 @@ def bootstrap() -> None:
         % (REPOS, LOCAL_ROOT, distdirs, CONF_FILE)
     ],
         cwd=src_wrkdir)
-    GRAPH: str = os.path.join(cast(str, g_WRKDIR), "graph.json")
-    TO_BUILD: str = os.path.join(cast(str, g_WRKDIR), "to_build.json")
-    run([
-        bootstrap_just, "analyse", "-C", CONF_FILE, "-D", CONF_STRING,
-        "--dump-graph", GRAPH, "--dump-artifacts-to-build", TO_BUILD,
-        MAIN_MODULE, MAIN_TARGET
-    ],
-        cwd=src_wrkdir)
-    if DEBUG:
-        traverser = "./bin/bootstrap-traverser.py"
+    if g_EXISTING_JUST is None:
+        just: str = bootstrap_main_stage(src_wrkdir=src_wrkdir,
+                                         conf_file=CONF_FILE)
     else:
-        traverser = "./bin/parallel-bootstrap-traverser.py"
-    run([
-        traverser, "-C", CONF_FILE, "--default-workspace", src_wrkdir, GRAPH,
-        TO_BUILD
-    ],
-        cwd=src_wrkdir)
+        just = g_EXISTING_JUST
     OUT: str = os.path.join(cast(str, g_WRKDIR), "out")
     run([
-        "./out-boot/%s" %
-        (MAIN_STAGE, ), "install", "-C", CONF_FILE, "-D", CONF_STRING, "-o",
-        OUT, "--local-build-root", LOCAL_ROOT, MAIN_MODULE, MAIN_TARGET
+        just, "install", "-C", CONF_FILE, "-D", CONF_STRING, "-o", OUT,
+        "--local-build-root", LOCAL_ROOT, MAIN_MODULE, MAIN_TARGET
     ],
         cwd=src_wrkdir)
 
@@ -487,6 +499,7 @@ def main(args: List[str]):
     global g_LOCAL_DEPS
     global g_LOCALBASE
     global g_NON_LOCAL_DEPS
+    global g_EXISTING_JUST
     if len(args) > 1:
         g_SRCDIR = os.path.abspath(args[1])
     if len(args) > 2:
@@ -501,6 +514,11 @@ def main(args: List[str]):
 
     g_LOCAL_DEPS = "PACKAGE" in os.environ
     g_NON_LOCAL_DEPS = json.loads(os.environ.get("NON_LOCAL_DEPS", "[]"))
+    g_EXISTING_JUST = os.environ.get("EXISTING_JUST")
+    # Commands run from within the scratch directory, so a relative path has to
+    # be resolved here. A bare name is left to the lookup in PATH.
+    if g_EXISTING_JUST is not None and os.sep in g_EXISTING_JUST:
+        g_EXISTING_JUST = os.path.abspath(g_EXISTING_JUST)
     bootstrap()
 
 
