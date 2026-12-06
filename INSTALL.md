@@ -130,6 +130,24 @@ taking the necessary archives from a specified distdir) those can be
 specified in the `NON_LOCAL_DEPS` variable which, if set, has to contain
 a JSON list.
 
+If a `just` is already available, a package build can use it instead of
+bootstrapping one. To do so, set the environment variable `EXISTING_JUST`
+to that binary. The bootstrap script then builds `just` with that binary
+and compiles no intermediate `just`. The result is still placed at
+`out/bin/just`. Outside of package builds, use `just-mr build` instead.
+
+```sh
+env PACKAGE=YES LOCALBASE=/usr EXISTING_JUST=/usr/bin/just python3 ${SRCDIR}/bin/bootstrap.py ${SRCDIR} ${BUILDDIR}
+```
+
+When cross compiling, set `EXISTING_JUST`. Otherwise the bootstrap script
+compiles intermediate `just` binaries for the target machine, which cannot
+run on the build machine. The build also runs `protoc` and
+`grpc_cpp_plugin`, so these have to be installed for the build machine as
+well. Point `local_path` of `protobuf` and `com_github_grpc_grpc` in
+`etc/repos.in.json` to these installations. An absolute path is used as
+is, without `LOCALBASE`.
+
 # Installing `just-mr`
 
 In order to set up multi-repository configurations, usually the tool `just-mr`
@@ -150,6 +168,10 @@ ${BUILDDIR}/out/bin/just install \
   -c ${BUILDDIR}/build-conf.json \
   -o ${BUILDDIR}/out/ 'installed just-mr'
 ```
+
+When cross compiling, `${BUILDDIR}/out/bin/just` cannot run on the build
+machine. Run the command above with the `just` given in `EXISTING_JUST`
+instead.
 
 # Installing `just-import-git`, `just-deduplicate-repos`, and `just-lock`
 
