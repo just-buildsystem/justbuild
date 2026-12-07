@@ -1,1 +1,5 @@
-{}
+{ "defaults":
+  { "type": "defaults"
+  , "base": [["@", "toolchain", "CC/pkgconfig", "defaults"]]
+  }
+}
