@@ -1,1 +1,21 @@
-{"defaults": {"type": "defaults"}}
+{ "defaults":
+  { "type": "defaults"
+  , "arguments_config": ["TOOLCHAIN_CONFIG"]
+  , "pkg-config":
+    [ { "type": "lookup"
+      , "key": "pkg-config"
+      , "default": "pkg-config"
+      , "map":
+        { "type": "lookup"
+        , "key": "PKGCONFIG"
+        , "default": {"type": "empty_map"}
+        , "map":
+          { "type": "var"
+          , "name": "TOOLCHAIN_CONFIG"
+          , "default": {"type": "empty_map"}
+          }
+        }
+      }
+    ]
+  }
+}

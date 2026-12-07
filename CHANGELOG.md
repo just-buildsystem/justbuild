@@ -2,6 +2,13 @@
 
 Bug fixes on top of `1.6.7`.
 
+### Note for package maintainers
+
+The name of the `pkg-config` program used in package builds can now be set via
+`TOOLCHAIN_CONFIG["PKGCONFIG"]["pkg-config"]` in the build configuration. This
+is useful when cross compiling, as cross toolchains often provide `pkg-config`
+only under a prefixed name.
+
 ## Release `1.6.7` (2026-12-06)
 
 Bug fixes on top of `1.6.6`.

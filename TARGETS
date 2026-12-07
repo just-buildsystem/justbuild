@@ -42,6 +42,10 @@
       , ""
       , "Use field \"BUILD_STATIC\" to specify that binaries should be"
       , "statically linked. Boolean, default false."
+      , ""
+      , "Use field \"PKGCONFIG\" to specify a map configuring pkg-config."
+      , "The key \"pkg-config\" expects the name of the pkg-config program,"
+      , "potentially with full path. Defaults to \"pkg-config\"."
       ]
     , "ENV":
       [ "Map from strings to strings. The build environment to be used for"

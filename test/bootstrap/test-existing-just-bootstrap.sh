@@ -33,18 +33,36 @@ mkdir -p ${TEST_BUILD_ROOT}
 readonly TEST_OUT_DIR=${TMPDIR}/work-test-out
 mkdir -p ${TEST_OUT_DIR}
 
+# Provide pkg-config under a different name, as cross toolchains do.
+
+readonly TOOLS_DIR="${TMPDIR}/cross-tools"
+readonly PKG_CONFIG="${TOOLS_DIR}/cross-pkg-config"
+readonly PKG_CONFIG_LOG="${TMPDIR}/pkg-config.log"
+mkdir -p "${TOOLS_DIR}"
+cat > "${PKG_CONFIG}" <<EOF
+#!/bin/sh
+echo "\$@" >> "${PKG_CONFIG_LOG}"
+exec pkg-config "\$@"
+EOF
+chmod +x "${PKG_CONFIG}"
+
 # bootstrap command
 
 env LOCALBASE=${LOCALBASE} \
     PACKAGE=YES \
     EXISTING_JUST=${EXISTING_JUST} \
-    JUST_BUILD_CONF='{"TOOLCHAIN_CONFIG":{"FAMILY": "clang"}, "PKG_CONFIG_ARGS":["--define-prefix"]}' \
+    JUST_BUILD_CONF='{"TOOLCHAIN_CONFIG":{"FAMILY": "clang", "PKGCONFIG": {"pkg-config": "'"${PKG_CONFIG}"'"}}, "PKG_CONFIG_ARGS":["--define-prefix"]}' \
     python3 ${WRKSRC}/bin/bootstrap.py ${WRKSRC} ${WRKDIR} 2>&1
 
 # Verify that no bootstrap binaries were built
 
 test ! -e ${WRKDIR}/bootstrap-just
 test ! -e ${WRKDIR}/src/out-boot
+
+# Verify that the configured pkg-config was used
+
+grep -e --cflags "${PKG_CONFIG_LOG}"
+grep -e --libs "${PKG_CONFIG_LOG}"
 
 # Do some sanity checks with the binary
 

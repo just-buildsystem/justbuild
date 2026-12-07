@@ -148,6 +148,14 @@ well. Point `local_path` of `protobuf` and `com_github_grpc_grpc` in
 `etc/repos.in.json` to these installations. An absolute path is used as
 is, without `LOCALBASE`.
 
+Cross toolchains often provide `pkg-config` only under a prefixed name. In this
+case, add that name or the full path of the program to the configuration in
+`JUST_BUILD_CONF`.
+
+```json
+{"TOOLCHAIN_CONFIG": {"PKGCONFIG": {"pkg-config": "aarch64-linux-gnu-pkg-config"}}}
+```
+
 # Installing `just-mr`
 
 In order to set up multi-repository configurations, usually the tool `just-mr`
